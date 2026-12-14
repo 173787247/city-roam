@@ -40,9 +40,9 @@ fun HomePage() {
     val tab = UiState.tab
 
     Column(modifier = Modifier.fillMaxSize().padding(24.dp)) {
-        Text("城市空间漫游", fontSize = 24.sp)
+        Text("城市漫游", fontSize = 24.sp)
         Spacer(Modifier.height(3.dp))
-        Text("本版实景：柏林 · 抬头、转身、走过去", fontSize = 12.sp)
+        Text("第一组：柏林 · 抬头、转身、走过去", fontSize = 12.sp)
         Spacer(Modifier.height(10.dp))
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

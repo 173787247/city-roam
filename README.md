@@ -1,4 +1,4 @@
-# 城市空间漫游
+# 城市漫游
 
 PICO Space Program 2026 参赛作品 · 团队 **grandocean**（1 人）
 
