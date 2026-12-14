@@ -23,9 +23,9 @@ import com.pico.spatial.ui.design.Text
 @Composable
 fun WelcomePage(onStart: () -> Unit) {
     Column(modifier = Modifier.fillMaxSize().padding(28.dp), verticalArrangement = Arrangement.Center) {
-        Text("柏林 · 空间漫游", fontSize = 30.sp)
+        Text("城市空间漫游", fontSize = 30.sp)
         Spacer(Modifier.height(8.dp))
-        Text("六处街景，站进去看", fontSize = 16.sp)
+        Text("柏林 · 六处街景，站进去看", fontSize = 16.sp)
         Spacer(Modifier.height(6.dp))
         Text("不是看图册：抬头有屋檐，脚下有石板，转身是同一个下午的一整圈。", fontSize = 13.sp)
         Spacer(Modifier.height(18.dp))
