@@ -12,4 +12,10 @@ import androidx.compose.runtime.setValue
  */
 object UiState {
     var tab by mutableStateOf(0)
+
+    /** 面板是否收起成一个小按钮（同一个窗口，靠 contentSize 自动缩） */
+    var collapsed by mutableStateOf(true)
+
+    /** 动线的当前站（放到全局，好让上一站/下一站常驻在光线栏下面） */
+    var routeStep by mutableStateOf(0)
 }

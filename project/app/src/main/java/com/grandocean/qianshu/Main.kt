@@ -6,6 +6,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import com.grandocean.qianshu.content.PanoVolume
 import com.grandocean.qianshu.content.DetailPage
 import com.grandocean.qianshu.content.HomePage
@@ -20,10 +26,13 @@ import com.pico.spatial.ui.platform.resize.ContainerResizeType
 
 private const val GUIDE_ID = "guide"
 private const val DETAIL_ID = "detail"
+private const val MINI_ID = "mini"
 private val GUIDE_W = 1000.dp
-private val GUIDE_H = 760.dp
+private val GUIDE_H = 880.dp
 private val DETAIL_W = 620.dp
 private val DETAIL_H = 520.dp
+private val MINI_W = 220.dp
+private val MINI_H = 110.dp
 
 fun mainApp(scope: SpatialAppScope) =
     with(scope) {
@@ -41,9 +50,14 @@ fun mainApp(scope: SpatialAppScope) =
             resizeType = ContainerResizeType.ContentSize,
             defaultSize = WindowContainerSize(width = DETAIL_W, height = DETAIL_H),
             form = Form.Planar,
+            enableMaterialBackground = false,
         ) {
             PicoTheme {
-                Box(Modifier.windowConstraints(width = DETAIL_W, height = DETAIL_H)) {
+                Box(
+                    Modifier
+                        .windowConstraints(width = DETAIL_W, height = DETAIL_H)
+                        .background(androidx.compose.ui.graphics.Color(0xF7FFFFFF)),
+                ) {
                     DetailPage(onClosed = {})
                 }
             }
@@ -55,12 +69,40 @@ fun mainApp(scope: SpatialAppScope) =
             resizeType = ContainerResizeType.ContentSize,
             defaultSize = WindowContainerSize(width = GUIDE_W, height = GUIDE_H),
             form = Form.Planar,
+            enableMaterialBackground = false,
         ) {
             PicoTheme {
-                Box(Modifier.windowConstraints(width = GUIDE_W, height = GUIDE_H)) { HomePage() }
+                if (com.grandocean.qianshu.content.UiState.collapsed) {
+                    Box(
+                        Modifier.windowConstraints(width = 300.dp, height = 120.dp),
+                    ) {
+                        MiniGuide { com.grandocean.qianshu.content.UiState.collapsed = false }
+                    }
+                } else {
+                    Box(
+                        Modifier
+                            .windowConstraints(width = GUIDE_W, height = GUIDE_H)
+                            .background(androidx.compose.ui.graphics.Color(0xF7FFFFFF)),
+                    ) { HomePage() }
+                }
             }
         }
     }
+
+@Composable
+private fun MiniGuide(onExpand: () -> Unit) {
+    androidx.compose.foundation.layout.Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(120.dp)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+            .background(androidx.compose.ui.graphics.Color(0xCC000000))
+            .clickable { onExpand() },
+        contentAlignment = androidx.compose.ui.Alignment.Center,
+    ) {
+        com.pico.spatial.ui.design.Text("导览", fontSize = 40.sp, color = androidx.compose.ui.graphics.Color.White)
+    }
+}
 
 @Composable
 private fun OpenGuideOnce() {
@@ -68,6 +110,7 @@ private fun OpenGuideOnce() {
     LaunchedEffect(Unit) {
         // 手部追踪权限先不申请：模拟器返回 "not a xr app, so denied"，
         // 而且会弹系统授权框打断演示。等真机确认清单标记后再开。
+        // 启动时导览窗以"收起"状态出现（一个小按钮），先让人看到场景
         runCatching { context.openWindowContainer(GUIDE_ID) }
     }
 }

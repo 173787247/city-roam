@@ -35,7 +35,21 @@ val berlinScenes =
         PanoScene("kreuzberg", "区政厅街 · 蓝熊", "52.5164, 13.3020 · 11:27", "pano/kreuzberg.jpg"),
     )
 
-val sceneGroups = listOf(SceneGroup("berlin", "柏林", berlinScenes))
+/** 圣米歇尔山（2026-12-05 实拍，360 相机，经授权使用）。 */
+val sjmScenes =
+    listOf(
+        PanoScene("sjm-010", "堤道 · 中轴", "法国 · 诺曼底 · 2026-12-05", "pano/sjm-010.jpg"),
+        PanoScene("sjm-008", "堤道 · 远景", "法国 · 诺曼底 · 2026-12-05", "pano/sjm-008.jpg"),
+        PanoScene("sjm-005", "院墙外 · 滩涂", "法国 · 诺曼底 · 2026-12-05", "pano/sjm-005.jpg"),
+        PanoScene("sjm-011", "堤道 · 另一侧", "法国 · 诺曼底 · 2026-12-05", "pano/sjm-011.jpg"),
+        PanoScene("sjm-videos", "影像墙 · 六段", "圣米歇尔山 · 6 × 15 秒", "pano/sjm-010.jpg"),
+    )
+
+val sceneGroups =
+    listOf(
+        SceneGroup("berlin", "柏林", berlinScenes),
+        SceneGroup("sjm", "圣米歇尔山", sjmScenes),
+    )
 
 /** 当前场景（全进程共享）。 */
 object PanoState {

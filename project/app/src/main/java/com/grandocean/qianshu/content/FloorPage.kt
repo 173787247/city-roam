@@ -36,8 +36,8 @@ fun FloorPage() {
         return
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        Text("六处地点", fontSize = 22.sp)
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text("${poiCatalog.size} 处地点", fontSize = 22.sp)
         Spacer(Modifier.height(4.dp))
         Text("点一处就站过去；右侧会开一张信息卡", fontSize = 12.sp, color = Color(0x8A000000))
         Spacer(Modifier.height(12.dp))
@@ -95,13 +95,14 @@ fun PoiDetail(poi: PoiEntry, onBack: () -> Unit) {
         Row(modifier = Modifier.fillMaxWidth()) {
             Text(poi.name, fontSize = 22.sp, modifier = Modifier.weight(1f))
             Text(
-                "返回",
-                fontSize = 13.sp,
+                "← 返回",
+                fontSize = 20.sp,
+                color = Color.White,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(Color(0x1A000000))
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color(0xCC000000))
                     .clickable { onBack() }
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                    .padding(horizontal = 26.dp, vertical = 12.dp),
             )
         }
         Text(poi.area, fontSize = 14.sp, color = Color(0x8A000000))

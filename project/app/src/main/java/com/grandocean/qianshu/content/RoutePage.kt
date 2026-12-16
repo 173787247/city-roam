@@ -48,11 +48,11 @@ private fun currentSceneTitle(): String {
 
 @Composable
 fun RoutePage() {
-    var step by remember { mutableStateOf(0) }
+    val step = UiState.routeStep
     val stop = routeStops[step.coerceIn(0, routeStops.lastIndex)]
 
-    Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("走一条线", fontSize = 22.sp)
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("走一条线", fontSize = 32.sp)
         Text("第 ${step + 1} / ${routeStops.size} 站 · 当前球面：${currentSceneTitle()}", fontSize = 12.sp, color = Color(0x8A000000))
         Spacer(Modifier.height(4.dp))
 
@@ -61,7 +61,7 @@ fun RoutePage() {
                 .background(Color(0x1F000000)).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text(stop.title, fontSize = 24.sp)
+            Text(stop.title, fontSize = 34.sp)
             Text(stop.where, fontSize = 13.sp, color = Color(0x8A000000))
             Text(stop.note, fontSize = 15.sp)
         }
@@ -73,25 +73,16 @@ fun RoutePage() {
             Text(
                 (if (on) "▶ " else if (done) "✓ " else "· ") + s.title,
                 fontSize = 14.sp,
-                color = if (on) Color(0xFF000000) else Color(0x8A000000),
+                color = if (on) Color.White else Color(0x8A000000),
                 modifier = Modifier.fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
-                    .background(if (on) Color(0x1F000000) else Color(0x0A000000))
-                    .clickable { step = i; gotoPoiScene(routeStops[i].sceneId) }
+                    .background(if (on) Color(0xCC000000) else Color(0x0A000000))
+                    .clickable { UiState.routeStep = i; gotoPoiScene(routeStops[i].sceneId) }
                     .padding(horizontal = 12.dp, vertical = 6.dp),
             )
         }
 
-        Spacer(Modifier.height(6.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            ActionChip("上一站") {
-                if (step > 0) { step -= 1; gotoPoiScene(routeStops[step].sceneId) }
-            }
-            ActionChip(if (step == routeStops.lastIndex) "回到起点" else "下一站") {
-                if (step == routeStops.lastIndex) { step = 0 } else { step += 1 }
-                gotoPoiScene(routeStops[step].sceneId)
-            }
-        }
+        // 上一站/下一站已移到面板顶部常驻（光线栏下面），这里不再重复
     }
 }
 

@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -23,15 +25,15 @@ import com.pico.spatial.ui.design.Text
 @Composable
 fun WelcomePage(onStart: () -> Unit) {
     Column(modifier = Modifier.fillMaxSize().padding(28.dp), verticalArrangement = Arrangement.Center) {
-        Text("城市漫游", fontSize = 30.sp)
+        Text("城市漫游", fontSize = 48.sp)
         Spacer(Modifier.height(8.dp))
-        Text("第一组：柏林 · 六处街景", fontSize = 16.sp)
+        Text("柏林 · 圣米歇尔山 · 3D 重建", fontSize = 24.sp)
         Spacer(Modifier.height(6.dp))
-        Text("不是看图册：抬头有屋檐，脚下有石板，转身是同一个下午的一整圈。", fontSize = 13.sp)
+        Text("不是看图册：抬头有屋檐，脚下有石板，转身是同一个下午的一整圈。\n还有一段真能走进去的 3D 重建。", fontSize = 20.sp)
         Spacer(Modifier.height(18.dp))
         PrimaryButton("开始漫游", onStart)
         Spacer(Modifier.height(14.dp))
-        Text("素材：2026-12 柏林实拍，2:1 等距圆柱", fontSize = 11.sp, color = Color(0x8A000000))
+        Text("素材：2026-12 实拍（柏林 / 圣米歇尔山）", fontSize = 16.sp, color = Color(0x8A000000))
     }
 }
 
@@ -39,9 +41,9 @@ fun WelcomePage(onStart: () -> Unit) {
 @Composable
 fun OutroPage(onBack: () -> Unit) {
     Column(modifier = Modifier.fillMaxSize().padding(28.dp), verticalArrangement = Arrangement.Center) {
-        Text("逛到这里", fontSize = 26.sp)
+        Text("逛到这里", fontSize = 40.sp)
         Spacer(Modifier.height(8.dp))
-        Text("六处走完。换个光线档再看一遍，同一个地方是另一个时间。", fontSize = 14.sp)
+        Text("六处走完。换个光线档再看一遍，同一个地方是另一个时间。", fontSize = 20.sp)
         Spacer(Modifier.height(16.dp))
         PrimaryButton("再看一遍", onBack)
     }
@@ -49,14 +51,15 @@ fun OutroPage(onBack: () -> Unit) {
 
 @Composable
 private fun PrimaryButton(label: String, onClick: () -> Unit) {
-    Text(
-        label,
-        fontSize = 16.sp,
+    Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(12.dp))
+            .fillMaxWidth()
+            .height(84.dp)
+            .clip(RoundedCornerShape(16.dp))
             .background(Color(0xCC000000))
-            .clickable { onClick() }
-            .padding(horizontal = 26.dp, vertical = 10.dp),
-        color = Color.White,
-    )
+            .clickable { onClick() },
+        contentAlignment = androidx.compose.ui.Alignment.Center,
+    ) {
+        Text(label, fontSize = 30.sp, color = Color.White)
+    }
 }

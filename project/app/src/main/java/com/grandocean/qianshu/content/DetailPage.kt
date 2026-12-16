@@ -40,16 +40,16 @@ fun DetailPage(onClosed: () -> Unit) {
             }
             Text(
                 "关闭",
-                fontSize = 13.sp,
+                fontSize = 22.sp,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(Color(0x1A000000))
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color(0xCC000000))
                     .clickable {
                         runCatching { ctx.closeWindowContainer("detail") }
                         DetailState.clear()
                         onClosed()
                     }
-                    .padding(horizontal = 12.dp, vertical = 5.dp),
+                    .padding(horizontal = 26.dp, vertical = 12.dp),
             )
         }
 

@@ -26,8 +26,8 @@ private val NORMAL = Color(0xFFF3F3F0)
 fun SceneListPage(modifier: Modifier = Modifier) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     Column(modifier = modifier.fillMaxWidth().padding(24.dp)) {
-        Text("站在那里", fontSize = 30.sp)
-        Text("点一处，四周就换成那里", fontSize = 15.sp, color = Color(0xFF6B6B6B))
+        Text("站在那里", fontSize = 42.sp)
+        Text("点一处，四周就换成那里", fontSize = 22.sp, color = Color(0xFF6B6B6B))
         Spacer(Modifier.height(12.dp))
 
         // 地点
@@ -40,7 +40,7 @@ fun SceneListPage(modifier: Modifier = Modifier) {
                         .background(if (on) SELECTED else NORMAL)
                         .clickable { PanoState.select(gi, 0) }
                         .padding(horizontal = 18.dp, vertical = 10.dp)
-                ) { Text(g.title, fontSize = 18.sp) }
+                ) { Text(g.title, fontSize = 26.sp) }
             }
         }
 
@@ -61,8 +61,8 @@ fun SceneListPage(modifier: Modifier = Modifier) {
                     }
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
-                Text(scene.title, fontSize = 20.sp)
-                Text(scene.meta, fontSize = 13.sp, color = Color(0xFF7A7A7A))
+                Text(scene.title, fontSize = 30.sp)
+                Text(scene.meta, fontSize = 19.sp, color = Color(0xFF7A7A7A))
             }
         }
     }
