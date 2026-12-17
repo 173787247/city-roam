@@ -10,7 +10,7 @@ PICO Space Program 2026 参赛作品 · 团队 **grandocean**（1 人）
 用空间窗口把地点、动线、视频串起来。
 
 - **平台**：PICO Spatial SDK 6.2.8（Kotlin + Jetpack Compose），不是 Unity
-- **工程**：`project/`（可直接 `gradlew assembleDebug`）
+- **工程**：仓库根目录就是 Android Gradle 工程（`./gradlew assembleDebug` 或 `./gradlew assembleRelease`）
 - **包名**：`com.grandocean.qianshu`
 - **应用名**：城市漫游
 
@@ -44,9 +44,11 @@ Seydlitzstraße / 夏洛滕堡宫前院（晴·阴）/ 区政厅街。
 ## 目录
 
 ```
-project/            PICO Spatial 工程（Kotlin / Compose）
-  app/src/main/assets/pano     13 张 8192×4096 全景（镜像）
-  app/src/main/assets/video    六段片段 + 单屏片段
+app/                    PICO Spatial 应用源码（Kotlin / Compose）
+  src/main/assets/pano   13 张 8192×4096 全景（镜像）
+  src/main/assets/video  六段片段 + 单屏片段
+gradlew / gradlew.bat  Gradle Wrapper（8.13）
+build.gradle.kts / settings.gradle.kts / gradle.properties
 docs/
   作品说明.md        对外提交用的作品描述
   作品形态.md        范围、技术路线、当前完成度
@@ -64,12 +66,12 @@ docs/
 前置：JDK 21、Android SDK（platform 35、build-tools 34）、Gradle 8.10.2。
 
 ```bash
-cd project
 # 在 local.properties 里写好 sdk.dir=你的 Android SDK 路径
-gradlew assembleDebug        # Windows: gradlew.bat assembleDebug
+./gradlew assembleDebug              # Windows: gradlew.bat assembleDebug
+./gradlew assembleRelease            # Vibe Lab 自动打包用的就是这一条
 ```
 
-产物：`app/build/outputs/apk/debug/app-debug.apk`
+产物：`app/build/outputs/apk/debug/app-debug.apk`（release 在 `app/build/outputs/apk/release/`）
 
 ## 素材
 
