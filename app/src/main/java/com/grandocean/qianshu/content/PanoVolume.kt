@@ -14,7 +14,13 @@ fun PanoVolume(modifier: Modifier = Modifier) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val scene = PanoState.current
     val light = PanoState.lightMode
-    key(scene.id, light) {
+    val isEmulator = android.os.Build.FINGERPRINT.contains("emulator", true) ||
+        android.os.Build.MODEL.contains("x86_64", true)
+    val asset = if (isEmulator) scene.asset else (scene.assetHi ?: scene.asset)
+    val videoBig = UiState.videoBig
+    val videoRaw = UiState.videoRaw
+    val madaVideoAsset = if (videoRaw) "video/mada-raw.mp4" else "video/mada-edit.mp4"
+    key(scene.id, light, asset, videoBig, videoRaw) {
         val tint =
             when (light) {
                 0 -> com.pico.spatial.core.math.Color4(1.06f, 0.98f, 0.88f, 1f) // 晨：偏暖
@@ -25,7 +31,7 @@ fun PanoVolume(modifier: Modifier = Modifier) {
             SpatialView(
                 initial = { content, _ ->
                     runCatching {
-                        content.addEntity(PanoSphereEntity(scene.asset, tint = tint))
+                        content.addEntity(PanoSphereEntity(asset, tint = tint))
                         // 凝视整条链路在真机没跑起来（光点无反应、交叉验证不到朝向）
                         // → 2026-12-14 21:00 撤掉：光点不显示，切场景全部走面板点选
                         // content.addEntity(buildGazeMarkers())
@@ -44,6 +50,12 @@ fun PanoVolume(modifier: Modifier = Modifier) {
                             VideoWall.attach(ctx) { content.addEntity(it) }
                         } else if (scene.id.startsWith("sjm")) {
                             VideoPanel.attach(ctx) { content.addEntity(it) }
+                        } else if (scene.id.startsWith("mada")) {
+                            // 模拟器上 Stage 内视频窗会 ANR（2026-12-21 实测）→ 模拟器先只验全景；
+                            // 真机（非模拟器）启用 AI 剪辑视频窗。
+                            if (!isEmulator) {
+                                MadaVideoPanel.attach(ctx, madaVideoAsset, videoBig) { content.addEntity(it) }
+                            }
                         }
                         // GuideGaze.start { runCatching { ctx.openWindowContainer("guide") } }
                         // GazeSelector.start { id -> ... }

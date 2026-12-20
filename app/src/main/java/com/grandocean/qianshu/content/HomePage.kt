@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,11 +30,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pico.spatial.ui.design.Text
 import com.pico.spatial.ui.platform.containers.closeWindowContainer
+import com.pico.spatial.ui.platform.containers.openWindowContainer
 
 @Composable
 fun HomePage() {
     var entered by remember { mutableStateOf(false) }
     var outro by remember { mutableStateOf(false) }
+    var autoTour by remember { mutableStateOf(false) }
     if (!entered) {
         WelcomePage { entered = true }
         return
@@ -43,11 +46,25 @@ fun HomePage() {
         return
     }
     val tab = UiState.tab
+    val stops = routeForGroup()
+    LaunchedEffect(autoTour, PanoState.group.id) {
+        if (!autoTour) return@LaunchedEffect
+        while (true) {
+            kotlinx.coroutines.delay(9000)
+            val g = PanoState.group
+            val next = (PanoState.index + 1) % g.scenes.size
+            PanoState.select(PanoState.groupIndex, next)
+            UiState.routeStep = next.coerceAtMost(stops.lastIndex)
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize().padding(24.dp)) {
         Text("城市漫游", fontSize = 36.sp)
         Spacer(Modifier.height(3.dp))
-        Text("第一组：柏林 · 抬头、转身、走过去", fontSize = 18.sp)
+        Text(
+            if (PanoState.group.id == "mada") "马达加斯加 · 湖畔、泥地、红土路" else "第一组：柏林 · 抬头、转身、走过去",
+            fontSize = 18.sp,
+        )
         Spacer(Modifier.height(10.dp))
 
         val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -65,6 +82,7 @@ fun HomePage() {
             TabChip("晨", PanoState.lightMode == 0) { PanoState.lightMode = 0 }
             TabChip("昼", PanoState.lightMode == 1) { PanoState.lightMode = 1 }
             TabChip("暮", PanoState.lightMode == 2) { PanoState.lightMode = 2 }
+            TabChip(if (autoTour) "自动巡游 · 开" else "自动巡游", autoTour) { autoTour = !autoTour }
         }
         Spacer(Modifier.height(10.dp))
 
@@ -78,7 +96,7 @@ fun HomePage() {
                     .background(Color(0xCC000000))
                     .clickable {
                         if (UiState.routeStep > 0) UiState.routeStep -= 1
-                        gotoPoiScene(routeStops[UiState.routeStep.coerceIn(0, routeStops.lastIndex)].sceneId)
+                        gotoPoiScene(stops[UiState.routeStep.coerceIn(0, stops.lastIndex)].sceneId)
                     },
                 contentAlignment = androidx.compose.ui.Alignment.Center,
             ) { Text("◀ 上一站", fontSize = 24.sp, color = Color.White) }
@@ -90,22 +108,22 @@ fun HomePage() {
                     .background(Color(0xCC000000))
                     .clickable {
                         UiState.routeStep =
-                            if (UiState.routeStep >= routeStops.lastIndex) 0 else UiState.routeStep + 1
-                        gotoPoiScene(routeStops[UiState.routeStep].sceneId)
+                            if (UiState.routeStep >= stops.lastIndex) 0 else UiState.routeStep + 1
+                        gotoPoiScene(stops[UiState.routeStep].sceneId)
                     },
                 contentAlignment = androidx.compose.ui.Alignment.Center,
             ) {
                 Text(
-                    if (UiState.routeStep >= routeStops.lastIndex) "下一站 ▶（回到起点）" else "下一站 ▶",
+                    if (UiState.routeStep >= stops.lastIndex) "下一站 ▶（回到起点）" else "下一站 ▶",
                     fontSize = 24.sp,
                     color = Color.White,
                 )
             }
         }
         // 现在在哪一站：大字显示，避免"点了不知道到哪"
-        val curStop = routeStops[UiState.routeStep.coerceIn(0, routeStops.lastIndex)]
+        val curStop = stops[UiState.routeStep.coerceIn(0, stops.lastIndex)]
         Text(
-            "第 ${UiState.routeStep + 1} / ${routeStops.size} 站 · ${curStop.title}",
+            "第 ${UiState.routeStep + 1} / ${stops.size} 站 · ${curStop.title}",
             fontSize = 22.sp,
             color = Color(0xCC000000),
             modifier = Modifier.padding(top = 6.dp),
@@ -123,8 +141,19 @@ fun HomePage() {
         when (tab) {
             0 ->
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    guideItems.forEach { guide ->
-                        GuideCard(guide) { gotoPoiScene(guide.sceneId) }
+                    guideItemsForGroup().forEach { guide ->
+                        GuideCard(guide) {
+                            gotoPoiScene(guide.sceneId)
+                            poiByScene(guide.sceneId)?.let { poi ->
+                                DetailState.showPoi(poi)
+                                runCatching { ctx.openWindowContainer("detail") }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SmallChip(if (UiState.videoBig) "视频窗：还原" else "视频窗：放大") { UiState.videoBig = !UiState.videoBig }
+                        SmallChip(if (UiState.videoRaw) "对比：成片" else "对比：无字幕版") { UiState.videoRaw = !UiState.videoRaw }
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(
@@ -224,6 +253,20 @@ private val guideItems = listOf(
     Guide("夏洛滕堡宫", "夏洛滕堡区", "前院中轴对称，绕一圈是完整 360°", Color(0xFF9B6B8A), "charlottenburg"),
 )
 
+private val madaGuideItems = listOf(
+    Guide("湖畔村落", "马达加斯加 · 2025-03-18", "船停在湖湾，四周是山", Color(0xFF5B7BA0), "mada-lake"),
+    Guide("泥地推车", "马达加斯加 · 2025-03-20", "车陷进红土，陌生人围上来推", Color(0xFFC08A4E), "mada-mud"),
+    Guide("红色村庄", "马达加斯加 · 2025-03-20", "红土、老房子和广场", Color(0xFF9B6B8A), "mada-village"),
+    Guide("红土路", "马达加斯加 · 2025-03-21", "云影压着山脊，路伸向远方", Color(0xFF7BA05B), "mada-road"),
+    Guide("林间土路", "马达加斯加 · 2025-03-22", "树影、红泥和一条窄路", Color(0xFF5B7BA0), "mada-path"),
+    Guide("山谷推车", "马达加斯加 · 2025-03-21", "车骑在红土坡上，人从两边围上来", Color(0xFFC08A4E), "mada-push"),
+    Guide("村口修车", "马达加斯加 · 2025-03-20", "村口的车和人，停下来处理小毛病", Color(0xFF9B6B8A), "mada-fix"),
+    Guide("林荫大道", "马达加斯加 · 2025-03-23", "大树夹道，红土路伸向村子", Color(0xFF7BA05B), "mada-avenue"),
+)
+
+private fun guideItemsForGroup(): List<Guide> =
+    if (PanoState.group.id == "mada") madaGuideItems else guideItems
+
 @Composable
 private fun GuideCard(guide: Guide, onClick: () -> Unit) {
     Row(
@@ -244,4 +287,17 @@ private fun GuideCard(guide: Guide, onClick: () -> Unit) {
             Text(guide.note, fontSize = 18.sp)
         }
     }
+}
+
+@Composable
+private fun SmallChip(label: String, onClick: () -> Unit) {
+    Text(
+        label,
+        fontSize = 18.sp,
+        modifier = Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(Color(0x1A000000))
+            .clickable { onClick() }
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+    )
 }

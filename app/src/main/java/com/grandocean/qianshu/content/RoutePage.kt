@@ -39,6 +39,21 @@ val routeStops = listOf(
     RouteStop("Seydlitzstraße", "夏洛滕堡区", "最后拐进一条普通街道，看一眼日常", "street"),
 )
 
+
+val madaRouteStops = listOf(
+    RouteStop("湖畔村落", "2025-03-18", "船停在湖湾，四周是山", "mada-lake"),
+    RouteStop("泥地推车", "2025-03-20", "车陷进红土，陌生人围上来推", "mada-mud"),
+    RouteStop("红色村庄", "2025-03-20", "红土、老房子和广场", "mada-village"),
+    RouteStop("红土路", "2025-03-21", "云影压着山脊，路伸向远方", "mada-road"),
+    RouteStop("林间土路", "2025-03-22", "树影、红泥和一条窄路", "mada-path"),
+    RouteStop("山谷推车", "2025-03-21", "车骑在红土坡上，人从两边围上来", "mada-push"),
+    RouteStop("村口修车", "2025-03-20", "村口的车和人，停下来处理小毛病", "mada-fix"),
+    RouteStop("林荫大道", "2025-03-23", "大树夹道，红土路伸向村子", "mada-avenue"),
+)
+
+fun routeForGroup(): List<RouteStop> =
+    if (PanoState.group.id == "mada") madaRouteStops else routeStops
+
 /** 当前球面在显示哪个场景（用于在动线页标出"已切到"）。 */
 private fun currentSceneTitle(): String {
     val g = sceneGroups.getOrNull(PanoState.groupIndex) ?: return "—"
@@ -49,11 +64,12 @@ private fun currentSceneTitle(): String {
 @Composable
 fun RoutePage() {
     val step = UiState.routeStep
-    val stop = routeStops[step.coerceIn(0, routeStops.lastIndex)]
+    val stops = routeForGroup()
+    val stop = stops[step.coerceIn(0, stops.lastIndex)]
 
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("走一条线", fontSize = 32.sp)
-        Text("第 ${step + 1} / ${routeStops.size} 站 · 当前球面：${currentSceneTitle()}", fontSize = 12.sp, color = Color(0x8A000000))
+        Text("第 ${step + 1} / ${stops.size} 站 · 当前球面：${currentSceneTitle()}", fontSize = 12.sp, color = Color(0x8A000000))
         Spacer(Modifier.height(4.dp))
 
         Column(
@@ -67,7 +83,7 @@ fun RoutePage() {
         }
 
         Spacer(Modifier.height(2.dp))
-        routeStops.forEachIndexed { i, s ->
+        stops.forEachIndexed { i, s ->
             val done = i < step
             val on = i == step
             Text(
@@ -77,7 +93,7 @@ fun RoutePage() {
                 modifier = Modifier.fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
                     .background(if (on) Color(0xCC000000) else Color(0x0A000000))
-                    .clickable { UiState.routeStep = i; gotoPoiScene(routeStops[i].sceneId) }
+                    .clickable { UiState.routeStep = i; gotoPoiScene(stops[i].sceneId) }
                     .padding(horizontal = 12.dp, vertical = 6.dp),
             )
         }

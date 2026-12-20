@@ -10,6 +10,8 @@ data class PanoScene(
     val title: String,
     val meta: String,
     val asset: String,
+    /** 真机用的高分辨率版本；为空则用 asset。 */
+    val assetHi: String? = null,
     /** 素材是否就绪。false 时不允许切入（避免切进去看到白卡片占位）。 */
     val ready: Boolean = true,
 )
@@ -45,15 +47,29 @@ val sjmScenes =
         PanoScene("sjm-videos", "影像墙 · 六段", "圣米歇尔山 · 6 × 15 秒", "pano/sjm-010.jpg"),
     )
 
+/** 马达加斯加（2025-03 实拍 + 360 代理提取，现有素材，未补拍）。 */
+val madagascarScenes =
+    listOf(
+        PanoScene("mada-lake", "湖畔村落", "马达加斯加 · 2025-03-18 · 360 实拍", "pano/mada-lake.jpg", "pano-hi/mada-lake.jpg"),
+        PanoScene("mada-mud", "泥地推车", "马达加斯加 · 2025-03-20 · 360 实拍", "pano/mada-mud.jpg", "pano-hi/mada-mud.jpg"),
+        PanoScene("mada-village", "红色村庄", "马达加斯加 · 2025-03-20 · 360 实拍", "pano/mada-village.jpg", "pano-hi/mada-village.jpg"),
+        PanoScene("mada-road", "红土路", "马达加斯加 · 2025-03-21 · 360 实拍", "pano/mada-road.jpg", "pano-hi/mada-road.jpg"),
+        PanoScene("mada-path", "林间土路", "马达加斯加 · 2025-03-22 · 360 实拍", "pano/mada-path.jpg", "pano-hi/mada-path.jpg"),
+        PanoScene("mada-push", "山谷推车", "马达加斯加 · 2025-03-21 · 360 实拍", "pano/mada-push.jpg", "pano-hi/mada-push.jpg"),
+        PanoScene("mada-fix", "村口修车", "马达加斯加 · 2025-03-20 · 360 实拍", "pano/mada-fix.jpg", "pano-hi/mada-fix.jpg"),
+        PanoScene("mada-avenue", "林荫大道", "马达加斯加 · 2025-03-23 · 360 实拍", "pano/mada-avenue.jpg", "pano-hi/mada-avenue.jpg"),
+    )
+
 val sceneGroups =
     listOf(
         SceneGroup("berlin", "柏林", berlinScenes),
         SceneGroup("sjm", "圣米歇尔山", sjmScenes),
+        SceneGroup("mada", "马达加斯加", madagascarScenes),
     )
 
 /** 当前场景（全进程共享）。 */
 object PanoState {
-    var groupIndex by mutableStateOf(0)
+    var groupIndex by mutableStateOf(2)
     var index by mutableStateOf(0)
 
     /** 0=晨 1=昼 2=暮。只调球面整体色温，不改素材。 */

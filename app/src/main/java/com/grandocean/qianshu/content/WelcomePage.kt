@@ -27,13 +27,24 @@ fun WelcomePage(onStart: () -> Unit) {
     Column(modifier = Modifier.fillMaxSize().padding(28.dp), verticalArrangement = Arrangement.Center) {
         Text("城市漫游", fontSize = 48.sp)
         Spacer(Modifier.height(8.dp))
-        Text("柏林 · 圣米歇尔山 · 3D 重建", fontSize = 24.sp)
+        val isMada = PanoState.group.id == "mada"
+        Text(if (isMada) "马达加斯加 · 湖湾 · 泥地 · 红土路" else "柏林 · 圣米歇尔山 · 3D 重建", fontSize = 24.sp)
         Spacer(Modifier.height(6.dp))
-        Text("不是看图册：抬头有屋檐，脚下有石板，转身是同一个下午的一整圈。\n还有一段真能走进去的 3D 重建。", fontSize = 20.sp)
+        Text(
+            if (isMada)
+                "不是正片：抬头是云，脚下是红土，车陷进泥里，四周都是当时的人。"
+            else
+                "不是看图册：抬头有屋檐，脚下有石板，转身是同一个下午的一整圈。\n还有一段真能走进去的 3D 重建。",
+            fontSize = 20.sp,
+        )
         Spacer(Modifier.height(18.dp))
         PrimaryButton("开始漫游", onStart)
         Spacer(Modifier.height(14.dp))
-        Text("素材：2026-12 实拍（柏林 / 圣米歇尔山）", fontSize = 16.sp, color = Color(0x8A000000))
+        Text(
+            if (isMada) "素材：2025-03 实拍（马达加斯加 / X4 360）" else "素材：2026-12 实拍（柏林 / 圣米歇尔山）",
+            fontSize = 16.sp,
+            color = Color(0x8A000000),
+        )
     }
 }
 

@@ -4,6 +4,8 @@ import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.ModelEntity
 import com.pico.spatial.core.ecs.resource.MaterialCullingMode
 import com.pico.spatial.core.ecs.resource.MaterialTextureParameter
+import com.pico.spatial.core.ecs.resource.MaterialTextureSampler
+import com.pico.spatial.core.ecs.resource.SamplerWrapMode
 import com.pico.spatial.core.ecs.resource.MeshResource
 import com.pico.spatial.core.ecs.resource.PrimitiveSphereTopology
 import com.pico.spatial.core.ecs.resource.SphereOption
@@ -25,9 +27,14 @@ class PanoSphereEntity(
             MeshResource.createSphere(
                 SphereOption(radius).setTopology(PrimitiveSphereTopology.LATLON).setName("panoSphere")
             )
+        val sampler = MaterialTextureSampler().apply {
+            // 经度方向循环采样，消除全景球 UV 接缝处的一像素裂缝
+            sWrapMode = SamplerWrapMode.REPEAT
+            tWrapMode = SamplerWrapMode.CLAMP_TO_EDGE
+        }
         val material =
             UnlitMaterial.create().apply {
-                setBaseColorTextureParameter(MaterialTextureParameter(texture))
+                setBaseColorTextureParameter(MaterialTextureParameter(texture, sampler, 0))
                 setCullingMode(MaterialCullingMode.FRONT)
                 if (tint != null) setBaseColor(tint)
             }
